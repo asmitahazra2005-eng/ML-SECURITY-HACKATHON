@@ -1,0 +1,209 @@
+ML SECURITY HACKATHON 2026, IIT KHARAGPUR
+PROBLEM 2: TELL-TALE CLOCK - RESULTS RECORD
+Date of runs: 2026-12-11 (timestamps below are as printed by the notebook, UTC)
+
+All numbers below were read from the screenshots of the team's own Colab runs.
+Nothing here was run or measured by the assistant.
+
+=====================================================================
+1. FINAL FLAGS
+=====================================================================
+Main flag  : CLOCKSNEVERLIEFRIEND
+Bonus flag : NOISECANNOTHIDETRUTH
+             (pipeline printed NODSECANNOTHIDETRUTH; pair 2 was corrected
+              from D to I after the 3-vs-8 test, see section 4)
+
+=====================================================================
+2. MAIN CHALLENGE (plain PhotoTag)
+=====================================================================
+Method: 500 reference photos x 75 reps, log(ms) timings, round-robin order.
+Features per block of 25 reps: percentiles 0,10,25,50,75,90 + std.
+Validation: 5-fold cross-validation, held-out IMAGES (GroupKFold).
+
+Model comparison (held-out blocks):
+  model               acc     logloss
+  all feats LDA       0.9580  0.1323   <- best, used
+  median only (LDA)   0.8447  0.4232
+  all feats LogReg    0.9033  0.6259
+  all feats QDA       0.8400  0.6941
+
+Confusion matrix (rows = true label, columns = predicted):
+        0    1    2    3    4    5    6    7    8    9
+  0   144    0    3    0    0    0    3    0    0    0
+  1     0  147    0    0    0    2    1    0    0    0
+  2     5    0  139    6    0    0    0    0    0    0
+  3     0    0    3  142    0    0    0    0    5    0
+  4     0    0    0    0  147    3    0    0    0    0
+  5     0    4    0    0    2  144    0    0    0    0
+  6     2    1    0    0    0    0  147    0    0    0
+  7     0    0    0    0    0    0    0  145    0    5
+  8     0    0    0    3    0    0    0    0  142    5
+  9     0    0    0    0    0    0    0    6    4  140
+
+Secret measurement:
+  Rounds 0-4, reps per secret about 75 to 275.
+  Weak pairs (p_top < 0.95) stayed the same in every round:
+  [0, 1, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 14, 15, 16, 18, 19]
+
+Raw predicted labels (40 digits):
+  0211540210181304210417110864051708641303
+Raw pairs:
+  02 11 54 02 10 18 13 04 21 04 17 11 08 64 05 17 08 64 13 03
+Pairs 54 and 64 (x2) are invalid (> 25). The decoder only allows pairs
+00-25 and chose the most likely valid pair: 54->14 (O), 64->04 (E).
+Decoded: C L O C K S N E V E R L I E F R I E N D
+
+FLAG: CLOCKSNEVERLIEFRIEND
+Captured: 2026-12-11T14:40:30.971493 | run time 312 s
+
+Per-pair table for the weak pairs (top-3 letters, probabilities):
+  pair  top3  probs
+  0     CWD   0.421, 0.195, 0.119
+  1     LQB   0.440, 0.187, 0.132
+  3     CDA   0.558, 0.119, 0.082
+  4     KNQ   0.534, 0.155, 0.100
+  5     SNT   0.352, 0.219, 0.128
+  6     NMT   0.493, 0.151, 0.090
+  7     EYB   0.577, 0.187, 0.090
+  8     VZU   0.680, 0.150, 0.092
+  9     EFY   0.706, 0.181, 0.086
+  10    RTH   0.603, 0.195, 0.144
+  11    LPB   0.437, 0.188, 0.124
+  12    IHD   0.525, 0.263, 0.103
+  14    FEG   0.509, 0.208, 0.159
+  15    RTH   0.674, 0.175, 0.119
+  16    IHD   0.498, 0.181, 0.152
+  18    NMD   0.299, 0.181, 0.158
+  19    DCJ   0.437, 0.204, 0.170
+(Pairs 2, 13 and 17 were not in the weak list.)
+
+Note: an earlier, smaller quick run (100 images, one percentile) also
+decoded to CLOCKSNEVERLIEFRIEND, so two different pipelines agree.
+
+=====================================================================
+3. BONUS (protected PhotoTag)
+=====================================================================
+Same method, run through phototag_protected and secret_protected.
+
+Model comparison (held-out blocks):
+  model               acc     logloss
+  all feats LDA       0.8533  0.3541   <- best, used
+  median only (LDA)   0.7047  0.6970
+  all feats LogReg    0.8033  0.7049
+  all feats QDA       0.7420  0.8309
+
+Reading: the protection lowers the median-only accuracy (0.84 -> 0.70)
+but the full timing distribution still gives 0.85, so label information
+still leaks through the spread and shape of the timings.
+
+Confusion matrix (rows = true label, columns = predicted):
+        0    1    2    3    4    5    6    7    8    9
+  0   127    0    9    0    0    0   14    0    0    0
+  1     0  134    0    0    0    5   11    0    0    0
+  2     6    0  131   13    0    0    0    0    0    0
+  3     0    0   13  118    0    0    0    0   19    0
+  4     0    0    0    0  142    8    0    0    0    0
+  5     0   10    0    0   10  130    0    0    0    0
+  6    19    5    0    0    0    0  126    0    0    0
+  7     0    0    0    0    0    0    0  133    0   17
+  8     0    0    0   18    0    0    0    0  118   14
+  9     0    0    0    0    0    0    0   14   15  121
+
+Largest confusions: 3<->8 (19 + 18 = 37), 0<->6 (14 + 19 = 33),
+7<->9 (17 + 14 = 31).
+
+Secret measurement:
+  Rounds 0-4, reps per secret about 125 to 275.
+  Weak pairs: every pair except pair 1.
+
+Raw predicted labels (40 digits):
+  1314031804620013131459070803041917201907
+Raw pairs:
+  13 14 03 18 04 62 00 13 13 14 59 07 08 03 04 19 17 20 19 07
+Pairs 62 and 59 are invalid (> 25). The decoder chose 62->02 (C) and
+59->19 (T).
+Decoded by the pipeline: N O D S E C A N N O T H I D E T R U T H
+
+PIPELINE OUTPUT: NODSECANNOTHIDETRUTH
+Captured: 2026-12-11T14:54:14.324627 | run time 346 s
+
+Per-pair table (top-3 letters, probabilities):
+  pair  top3  probs
+  0     NMS   0.469, 0.332, 0.138
+  1     OPE   0.954, 0.046, 0.000
+  2     DIX   0.370, 0.358, 0.126   <- near-tie between D and I
+  3     SNT   0.478, 0.352, 0.164
+  4     EYF   0.597, 0.364, 0.021
+  5     CAD   0.496, 0.285, 0.172
+  6     ACG   0.482, 0.246, 0.116
+  7     NMS   0.421, 0.393, 0.173
+  8     NMS   0.460, 0.307, 0.181
+  9     OPE   0.797, 0.196, 0.005
+  10    TSR   0.447, 0.407, 0.111
+  11    HJI   0.550, 0.428, 0.019
+  12    IDX   0.509, 0.325, 0.101
+  13    DCI   0.396, 0.323, 0.153
+  14    EYF   0.560, 0.277, 0.108
+  15    TSR   0.507, 0.225, 0.210
+  16    RTS   0.687, 0.283, 0.016
+  17    UAG   0.454, 0.185, 0.170
+  18    TSR   0.642, 0.193, 0.161
+  19    HJI   0.569, 0.424, 0.007
+
+=====================================================================
+4. BONUS CORRECTION: PAIR 2, LABEL 3 vs LABEL 8 (secret 5)
+=====================================================================
+Pair 2 is labels (secret 4, secret 5). Pipeline's top choice was D = 03,
+with I = 08 a near-tie (0.370 vs 0.358). The two readings differ only in
+whether secret 5 is label 3 or label 8, the most confused pair of labels.
+
+Test idea: train a model that knows only labels 3 and 8, hold out known
+photos of each label as yardsticks, time them next to secret 5 under the
+same conditions, and see which group secret 5 behaves like.
+
+Test 1 (4 held-out anchors per label, 400 reps):
+  3-vs-8 held-out block accuracy: 0.888
+                           mean_P8   frac_blocks_say_8
+  SECRET 5                  0.513     0.56
+  anchor img194 (true 3)    0.253     0.25
+  anchor img180 (true 3)    0.317     0.31
+  anchor img199 (true 3)    0.338     0.31
+  anchor img183 (true 3)    0.305     0.31
+  anchor img402 (true 8)    0.569     0.62
+  anchor img410 (true 8)    0.462     0.44
+  anchor img414 (true 8)    0.405     0.38
+  anchor img449 (true 8)    0.482     0.50
+
+Test 2 (stronger: 10 held-out anchors per label, 800 reps):
+  pair_test(secret=5, a=3, b=8)
+  3-vs-8 held-out block accuracy: 0.892
+  secret 5: mean P(8) = 0.458
+  label-3 anchors: mean 0.296 (sd 0.009) | label-8 anchors: mean 0.553 (sd 0.042)
+  distance in sd units -> to label 3: 17.47 | to label 8: 2.27
+  VERDICT: label 8 (closer group)
+
+Reading: known 3s score about 0.30, known 8s about 0.55, secret 5 scores
+about 0.46, closer to the 8s. (The raw gaps are 0.16 to the 3s and 0.10 to
+the 8s. The 17.47 figure is inflated because the 3-anchors are very tightly
+clustered, so use the raw gaps as the fairer comparison.) Both tests agree.
+
+Correction: pair 2 changes from 03 (D) to 08 (I).
+Corrected bonus message: N O I S E C A N N O T H I D E T R U T H
+
+FINAL BONUS FLAG: NOISECANNOTHIDETRUTH
+
+=====================================================================
+5. LIMITATIONS (stated honestly)
+=====================================================================
+- Extra repetitions on the weak pairs did not change which pairs were weak,
+  so the adaptive re-measurement step did not raise confidence in this run.
+- Per-pair confidences are mostly 0.3 to 0.7. The letters are accepted
+  because the top pick is consistent, the pairs are constrained to 00-25,
+  and the 20 letters of each flag form a clean English sentence.
+- The 3-vs-8 correction rests on 4 and then 10 anchors per label and a
+  model that is about 89% accurate per 25-rep block. It is supporting
+  evidence, backed by the English reading, not proof.
+- Bonus pair 10 (labels 19) was also close: T 0.447 vs S 0.407. It was not
+  separately tested; T is chosen by the pipeline and by the English reading.
+- Timestamps are as printed (UTC); keep the notebook and refined_plain.npz /
+  refined_prot.npz as evidence.
