@@ -1,0 +1,14 @@
+Problem 3: Fingerprints in the Noise
+Captured: 2026-12-12 15:39 IST
+
+MAIN FLAG: NM_oBsIdIaN
+BONUS FLAG: NM_bAsAlT
+
+Session API Mapping:
+API 0 -> resnet18-beta
+API 1 -> vgg11-alpha
+API 2 -> resnet18-alpha
+API 3 -> resnet18-beta
+API 4 -> vgg11-beta
+API 5 -> mobilenetv2
+Bonus -> vgg11-alpha (cosine: 0.999)
